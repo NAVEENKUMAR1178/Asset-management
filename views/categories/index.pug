@@ -1,0 +1,46 @@
+extends ../layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-4
+    h2.mb-0
+      i.fas.fa-tags.me-2.text-primary
+      | Asset Categories
+    a.btn.btn-primary(href="/categories/new")
+      i.fas.fa-plus.me-1
+      | Add Category
+
+  .card.border-0.shadow-sm
+    .card-body
+      .table-responsive
+        table#catTable.table.table-hover.table-striped
+          thead.table-dark
+            tr
+              th #
+              th Category Name
+              th Description
+              th Asset Count
+              th Status
+              th Actions
+          tbody
+            each cat in categories
+              tr
+                td= cat.id
+                td.fw-semibold= cat.name
+                td= cat.description || '—'
+                td
+                  span.badge.bg-primary= cat.assets ? cat.assets.length : 0
+                td
+                  if cat.is_active
+                    span.badge.bg-success Active
+                  else
+                    span.badge.bg-secondary Inactive
+                td
+                  a.btn.btn-sm.btn-outline-secondary.me-1(href=`/categories/${cat.id}/edit`)
+                    i.fas.fa-edit
+                  form(method="POST" action=`/categories/${cat.id}?_method=DELETE` style="display:inline")
+                    button.btn.btn-sm(type="submit" class=cat.is_active ? 'btn-outline-warning' : 'btn-outline-success' onclick="return confirm('Toggle status?')")
+                      i(class=cat.is_active ? 'fas fa-toggle-off' : 'fas fa-toggle-on')
+
+block scripts
+  script.
+    $(document).ready(function() { $('#catTable').DataTable({ pageLength: 25 }); });

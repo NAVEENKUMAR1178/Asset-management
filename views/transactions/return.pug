@@ -1,0 +1,50 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-7
+      .card.border-0.shadow-sm
+        .card-header.bg-success.text-white
+          h5.mb-0
+            i.fas.fa-undo.me-2
+            | Return Asset from Employee
+        .card-body
+          if assets.length === 0
+            .alert.alert-info
+              i.fas.fa-info-circle.me-2
+              | No assets are currently issued.
+          else
+            form(method="POST" action="/transactions/return")
+              .mb-3
+                label.form-label.fw-semibold Select Issued Asset *
+                select.form-select(name="asset_id" required)
+                  option(value="") -- Select Asset --
+                  each asset in assets
+                    option(value=asset.id)
+                      = `${asset.asset_uid} — ${asset.make} ${asset.model}`
+                      if asset.assignee
+                        |  → ${asset.assignee.first_name} ${asset.assignee.last_name}
+              .mb-3
+                label.form-label.fw-semibold Reason for Return *
+                select.form-select(name="return_reason" required)
+                  option(value="") -- Select Reason --
+                  option(value="upgrade") Upgrade
+                  option(value="repair") Repair
+                  option(value="resignation") Employee Resignation
+                  option(value="project_end") Project End
+                  option(value="other") Other
+              .mb-3
+                label.form-label.fw-semibold Return Date *
+                input.form-control(type="date" name="transaction_date" value=new Date().toISOString().slice(0,10) required)
+              .mb-3
+                label.form-label.fw-semibold Remarks
+                textarea.form-control(name="remarks" rows="2" placeholder="Optional remarks...")
+              .alert.alert-warning.small
+                i.fas.fa-info-circle.me-1
+                | Note: If return reason is "Repair", asset status will be set to "Under Repair" instead of "In Stock".
+              hr
+              .d-flex.gap-2
+                button.btn.btn-success.fw-semibold(type="submit")
+                  i.fas.fa-undo.me-1
+                  | Return Asset
+                a.btn.btn-outline-secondary(href="/") Cancel

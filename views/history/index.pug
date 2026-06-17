@@ -1,0 +1,89 @@
+extends ../layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-4
+    h2.mb-0
+      i.fas.fa-history.me-2.text-primary
+      | Asset History
+
+  .card.border-0.shadow-sm.mb-4
+    .card-body
+      form.row.g-2(method="GET" action="/history")
+        .col-md-8
+          label.form-label.fw-semibold Select Asset
+          select.form-select(name="asset_id")
+            option(value="") -- Select an Asset to view its history --
+            each a in allAssets
+              option(value=a.id selected=asset_id==a.id)
+                = `${a.asset_uid} — ${a.make} ${a.model} (${a.serial_number}) [${a.status.replace('_',' ')}]`
+        .col-md-4.d-flex.align-items-end
+          button.btn.btn-primary(type="submit")
+            i.fas.fa-search.me-1
+            | View History
+
+  if asset
+    .card.border-0.shadow-sm.mb-4
+      .card-header.bg-white.fw-semibold
+        i.fas.fa-laptop.me-2.text-primary
+        | #{asset.make} #{asset.model}
+        span.ms-2.text-muted= `(${asset.asset_uid})`
+        - const statusMap = { in_stock: 'bg-success', issued: 'bg-warning text-dark', under_repair: 'bg-info text-dark', scrapped: 'bg-danger' }
+        span.badge.ms-2(class=statusMap[asset.status] || 'bg-secondary')= asset.status.replace('_',' ').toUpperCase()
+      .card-body
+        .row
+          .col-md-3
+            small.text-muted Serial Number
+            div: code= asset.serial_number
+          .col-md-3
+            small.text-muted Category
+            div= asset.category ? asset.category.name : '—'
+          .col-md-3
+            small.text-muted Purchase Value
+            div.fw-bold= asset.purchase_value ? `₹${parseFloat(asset.purchase_value).toLocaleString('en-IN')}` : '—'
+          .col-md-3
+            small.text-muted Current Branch
+            div= asset.branch ? asset.branch.name : '—'
+
+    .card.border-0.shadow-sm
+      .card-header.bg-white.fw-semibold
+        i.fas.fa-timeline.me-2.text-primary
+        | Transaction Timeline
+      .card-body
+        if transactions.length === 0
+          p.text-center.text-muted No transaction history found.
+        else
+          .timeline
+            each tx, idx in transactions
+              .timeline-item
+                - const icons = { purchased: 'fa-shopping-cart text-primary', issued: 'fa-share text-warning', returned: 'fa-undo text-success', scrapped: 'fa-trash text-danger' }
+                - const colors = { purchased: 'border-primary', issued: 'border-warning', returned: 'border-success', scrapped: 'border-danger' }
+                .timeline-icon
+                  i.fas(class=icons[tx.transaction_type] || 'fa-circle text-secondary')
+                .timeline-content.card.border-start.border-3(class=colors[tx.transaction_type] || '')
+                  .card-body.py-2.px-3
+                    .d-flex.justify-content-between.align-items-start
+                      .fw-semibold= tx.transaction_type.toUpperCase()
+                      small.text-muted= moment(tx.transaction_date).format('DD MMM YYYY')
+                    if tx.employee
+                      div
+                        i.fas.fa-user.me-1.text-muted
+                        = `${tx.employee.first_name} ${tx.employee.last_name}`
+                        small.text-muted.ms-1= `(${tx.employee.employee_code})`
+                        if tx.employee.department
+                          small.text-muted.ms-1= ` · ${tx.employee.department}`
+                    if tx.return_reason
+                      div.small.text-muted
+                        i.fas.fa-info-circle.me-1
+                        = `Return reason: ${tx.return_reason.replace('_',' ')}`
+                    if tx.scrap_reason
+                      div.small.text-muted= tx.scrap_reason
+                    if tx.remarks
+                      div.small.text-muted= tx.remarks
+
+block scripts
+  style.
+    .timeline { position: relative; padding-left: 40px; }
+    .timeline::before { content: ''; position: absolute; left: 16px; top: 0; bottom: 0; width: 2px; background: #dee2e6; }
+    .timeline-item { position: relative; margin-bottom: 1.5rem; }
+    .timeline-icon { position: absolute; left: -40px; width: 32px; height: 32px; background: white; border: 2px solid #dee2e6; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .timeline-content { margin-left: 0; }

@@ -1,0 +1,70 @@
+extends ../layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-4
+    h2.mb-0
+      i.fas.fa-users.me-2.text-primary
+      | Employees
+    a.btn.btn-primary(href="/employees/new")
+      i.fas.fa-plus.me-1
+      | Add Employee
+
+  .card.border-0.shadow-sm.mb-3
+    .card-body
+      form.row.g-2(method="GET" action="/employees")
+        .col-md-6
+          input.form-control(type="text" name="search" placeholder="Search by name, code, email, department..." value=search)
+        .col-md-3
+          select.form-select(name="status")
+            option(value="" selected=!status) All Employees
+            option(value="active" selected=status==='active') Active Only
+            option(value="inactive" selected=status==='inactive') Inactive Only
+        .col-md-3
+          button.btn.btn-primary.me-2(type="submit")
+            i.fas.fa-search.me-1
+            | Search
+          a.btn.btn-outline-secondary(href="/employees") Clear
+
+  .card.border-0.shadow-sm
+    .card-body
+      .table-responsive
+        table#empTable.table.table-hover.table-striped
+          thead.table-dark
+            tr
+              th Code
+              th Name
+              th Department
+              th Designation
+              th Branch
+              th Phone
+              th Status
+              th Actions
+          tbody
+            if employees.length === 0
+              tr
+                td.text-center.text-muted(colspan="8") No employees found.
+            each emp in employees
+              tr
+                td: code= emp.employee_code
+                td
+                  a(href=`/employees/${emp.id}`)= `${emp.first_name} ${emp.last_name}`
+                td= emp.department || '—'
+                td= emp.designation || '—'
+                td= emp.branch ? emp.branch.name : '—'
+                td= emp.phone || '—'
+                td
+                  if emp.is_active
+                    span.badge.bg-success Active
+                  else
+                    span.badge.bg-secondary Inactive
+                td
+                  a.btn.btn-sm.btn-outline-primary.me-1(href=`/employees/${emp.id}`)
+                    i.fas.fa-eye
+                  a.btn.btn-sm.btn-outline-secondary(href=`/employees/${emp.id}/edit`)
+                    i.fas.fa-edit
+
+block scripts
+  script.
+    $(document).ready(function() {
+      $('#empTable').DataTable({ pageLength: 25, order: [[1, 'asc']], searching: false });
+    });

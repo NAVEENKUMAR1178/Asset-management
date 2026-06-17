@@ -1,0 +1,29 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-6
+      .card.border-0.shadow-sm
+        .card-header.bg-primary.text-white
+          h5.mb-0
+            i.fas.fa-tag.me-2
+            = title
+        .card-body
+          form(method="POST" action=action)
+            .mb-3
+              label.form-label.fw-semibold Category Name *
+              input.form-control(type="text" name="name" value=category.name required placeholder="e.g. Laptop, Mobile Phone, Drill Machine")
+            .mb-3
+              label.form-label.fw-semibold Description
+              textarea.form-control(name="description" rows="3" placeholder="Brief description of this category")= category.description
+            .mb-3
+              label.form-label.fw-semibold Status
+              select.form-select(name="is_active")
+                option(value="true" selected=category.is_active !== false) Active
+                option(value="false" selected=category.is_active === false) Inactive
+            hr
+            .d-flex.gap-2
+              button.btn.btn-primary(type="submit")
+                i.fas.fa-save.me-1
+                | Save Category
+              a.btn.btn-outline-secondary(href="/categories") Cancel

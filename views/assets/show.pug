@@ -1,0 +1,102 @@
+extends ../layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-4
+    h2.mb-0
+      i.fas.fa-laptop.me-2.text-primary
+      = asset.asset_uid
+    .d-flex.gap-2
+      if asset.status !== 'scrapped'
+        a.btn.btn-outline-secondary(href=`/assets/${asset.id}/edit`)
+          i.fas.fa-edit.me-1
+          | Edit
+      a.btn.btn-outline-secondary(href="/assets") Back
+
+  .row.g-4
+    .col-md-5
+      .card.border-0.shadow-sm
+        .card-header.bg-white.fw-semibold
+          i.fas.fa-info-circle.me-2.text-primary
+          | Asset Details
+        .card-body
+          - const statusMap = { in_stock: 'bg-success', issued: 'bg-warning text-dark', under_repair: 'bg-info text-dark', scrapped: 'bg-danger' }
+          .text-center.mb-3
+            span.badge.fs-6(class=statusMap[asset.status] || 'bg-secondary')= asset.status.replace('_',' ').toUpperCase()
+          table.table.table-sm.table-borderless
+            tbody
+              tr
+                th.text-muted(width="40%") Asset UID
+                td: code= asset.asset_uid
+              tr
+                th.text-muted Serial Number
+                td: code= asset.serial_number
+              tr
+                th.text-muted Category
+                td= asset.category ? asset.category.name : '—'
+              tr
+                th.text-muted Make
+                td= asset.make
+              tr
+                th.text-muted Model
+                td= asset.model
+              tr
+                th.text-muted Branch
+                td= asset.branch ? asset.branch.name : '—'
+              tr
+                th.text-muted Purchase Date
+                td= asset.purchase_date ? moment(asset.purchase_date).format('DD MMM YYYY') : '—'
+              tr
+                th.text-muted Purchase Value
+                td.fw-bold= asset.purchase_value ? `₹${parseFloat(asset.purchase_value).toLocaleString('en-IN')}` : '—'
+              tr
+                th.text-muted Warranty Expiry
+                td= asset.warranty_expiry ? moment(asset.warranty_expiry).format('DD MMM YYYY') : '—'
+              if asset.assignee
+                tr
+                  th.text-muted Assigned To
+                  td: a(href=`/employees/${asset.assignee.id}`)= `${asset.assignee.first_name} ${asset.assignee.last_name}`
+              if asset.description
+                tr
+                  th.text-muted Description
+                  td= asset.description
+              if asset.notes
+                tr
+                  th.text-muted Notes
+                  td= asset.notes
+
+    .col-md-7
+      .card.border-0.shadow-sm
+        .card-header.bg-white.fw-semibold
+          i.fas.fa-history.me-2.text-primary
+          | Transaction History
+        .card-body.p-0
+          .table-responsive
+            table.table.table-sm.table-hover.mb-0
+              thead.table-light
+                tr
+                  th Date
+                  th Type
+                  th Employee
+                  th Details
+              tbody
+                if transactions.length === 0
+                  tr
+                    td.text-center.text-muted(colspan="4") No transactions.
+                each tx in transactions
+                  tr
+                    td= moment(tx.transaction_date).format('DD MMM YYYY')
+                    td
+                      - const badges = { issued: 'bg-warning text-dark', returned: 'bg-success', scrapped: 'bg-danger', purchased: 'bg-primary' }
+                      span.badge(class=badges[tx.transaction_type] || 'bg-secondary')= tx.transaction_type.toUpperCase()
+                    td
+                      if tx.employee
+                        a(href=`/employees/${tx.employee_id}`)= `${tx.employee.first_name} ${tx.employee.last_name}`
+                      else
+                        span.text-muted —
+                    td.small
+                      if tx.return_reason
+                        | Reason: #{tx.return_reason.replace('_',' ')}
+                      if tx.scrap_reason
+                        = tx.scrap_reason
+                      if tx.remarks
+                        = tx.remarks

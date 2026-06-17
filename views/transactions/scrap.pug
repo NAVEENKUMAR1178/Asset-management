@@ -1,0 +1,42 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-7
+      .card.border-0.shadow-sm
+        .card-header.bg-danger.text-white
+          h5.mb-0
+            i.fas.fa-trash.me-2
+            | Scrap Asset
+        .card-body
+          if assets.length === 0
+            .alert.alert-info
+              i.fas.fa-info-circle.me-2
+              | No assets available to scrap.
+          else
+            .alert.alert-danger
+              i.fas.fa-exclamation-triangle.me-2
+              strong Warning:
+              |  Scrapped assets are marked as obsolete and will not appear in regular views.
+            form(method="POST" action="/transactions/scrap")
+              .mb-3
+                label.form-label.fw-semibold Select Asset to Scrap *
+                select.form-select(name="asset_id" required)
+                  option(value="") -- Select Asset --
+                  each asset in assets
+                    option(value=asset.id)
+                      = `${asset.asset_uid} — ${asset.make} ${asset.model} [${asset.status.replace('_',' ')}]`
+                      if asset.branch
+                        |  (#{asset.branch.name})
+              .mb-3
+                label.form-label.fw-semibold Reason for Scrapping *
+                textarea.form-control(name="scrap_reason" rows="3" required placeholder="Explain why this asset is being scrapped (e.g. beyond repair, end of life, etc.)")
+              .mb-3
+                label.form-label.fw-semibold Scrap Date *
+                input.form-control(type="date" name="transaction_date" value=new Date().toISOString().slice(0,10) required)
+              hr
+              .d-flex.gap-2
+                button.btn.btn-danger.fw-semibold(type="submit" onclick="return confirm('Are you sure you want to scrap this asset? This action cannot be easily undone.')")
+                  i.fas.fa-trash.me-1
+                  | Confirm Scrap
+                a.btn.btn-outline-secondary(href="/") Cancel

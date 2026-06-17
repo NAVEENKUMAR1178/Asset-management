@@ -1,0 +1,58 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-10
+      .card.border-0.shadow-sm
+        .card-header.bg-primary.text-white
+          h5.mb-0
+            i.fas.fa-laptop.me-2
+            = title
+        .card-body
+          form(method="POST" action=action)
+            .row.g-3
+              .col-md-4
+                label.form-label.fw-semibold Asset UID *
+                input.form-control(type="text" name="asset_uid" value=asset.asset_uid required placeholder="e.g. AST-2024-0001")
+              .col-md-4
+                label.form-label.fw-semibold Serial Number *
+                input.form-control(type="text" name="serial_number" value=asset.serial_number required placeholder="Manufacturer serial number")
+              .col-md-4
+                label.form-label.fw-semibold Category *
+                select.form-select(name="category_id" required)
+                  option(value="") -- Select Category --
+                  each cat in categories
+                    option(value=cat.id selected=asset.category_id==cat.id)= cat.name
+              .col-md-4
+                label.form-label.fw-semibold Make / Brand *
+                input.form-control(type="text" name="make" value=asset.make required placeholder="e.g. Dell, HP, Apple")
+              .col-md-4
+                label.form-label.fw-semibold Model *
+                input.form-control(type="text" name="model" value=asset.model required placeholder="e.g. Inspiron 15 3511")
+              .col-md-4
+                label.form-label.fw-semibold Branch
+                select.form-select(name="branch_id")
+                  option(value="") -- Select Branch --
+                  each b in branches
+                    option(value=b.id selected=asset.branch_id==b.id)= b.name
+              .col-md-4
+                label.form-label.fw-semibold Purchase Date
+                input.form-control(type="date" name="purchase_date" value=asset.purchase_date)
+              .col-md-4
+                label.form-label.fw-semibold Purchase Value (₹)
+                input.form-control(type="number" name="purchase_value" value=asset.purchase_value step="0.01" placeholder="0.00")
+              .col-md-4
+                label.form-label.fw-semibold Warranty Expiry
+                input.form-control(type="date" name="warranty_expiry" value=asset.warranty_expiry)
+              .col-md-12
+                label.form-label.fw-semibold Description
+                textarea.form-control(name="description" rows="2")= asset.description
+              .col-md-12
+                label.form-label.fw-semibold Notes
+                textarea.form-control(name="notes" rows="2")= asset.notes
+            hr
+            .d-flex.gap-2
+              button.btn.btn-primary(type="submit")
+                i.fas.fa-save.me-1
+                | Save Asset
+              a.btn.btn-outline-secondary(href="/assets") Cancel

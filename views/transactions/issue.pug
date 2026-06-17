@@ -1,0 +1,46 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-7
+      .card.border-0.shadow-sm
+        .card-header.bg-warning.text-dark
+          h5.mb-0
+            i.fas.fa-share.me-2
+            | Issue Asset to Employee
+        .card-body
+          if assets.length === 0
+            .alert.alert-info
+              i.fas.fa-info-circle.me-2
+              | No assets currently available in stock to issue.
+          else
+            form(method="POST" action="/transactions/issue")
+              .mb-3
+                label.form-label.fw-semibold Select Asset *
+                select.form-select(name="asset_id" required)
+                  option(value="") -- Select Asset --
+                  each asset in assets
+                    option(value=asset.id)
+                      = `${asset.asset_uid} — ${asset.make} ${asset.model}`
+                      if asset.category
+                        |  (#{asset.category.name})
+                      if asset.branch
+                        |  [#{asset.branch.name}]
+              .mb-3
+                label.form-label.fw-semibold Select Employee *
+                select.form-select(name="employee_id" required)
+                  option(value="") -- Select Employee --
+                  each emp in employees
+                    option(value=emp.id)= `${emp.first_name} ${emp.last_name} (${emp.employee_code})`
+              .mb-3
+                label.form-label.fw-semibold Issue Date *
+                input.form-control(type="date" name="transaction_date" value=new Date().toISOString().slice(0,10) required)
+              .mb-3
+                label.form-label.fw-semibold Remarks
+                textarea.form-control(name="remarks" rows="2" placeholder="Optional remarks...")
+              hr
+              .d-flex.gap-2
+                button.btn.btn-warning.fw-semibold(type="submit")
+                  i.fas.fa-share.me-1
+                  | Issue Asset
+                a.btn.btn-outline-secondary(href="/") Cancel

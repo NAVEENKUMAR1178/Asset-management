@@ -1,0 +1,87 @@
+extends ../layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-4
+    h2.mb-0
+      i.fas.fa-laptop.me-2.text-primary
+      | Assets
+    a.btn.btn-primary(href="/assets/new")
+      i.fas.fa-plus.me-1
+      | Add Asset
+
+  .card.border-0.shadow-sm.mb-3
+    .card-body
+      form.row.g-2(method="GET" action="/assets")
+        .col-md-4
+          input.form-control(type="text" name="search" placeholder="Search make, model, UID, serial..." value=search)
+        .col-md-2
+          select.form-select(name="category")
+            option(value="" selected=!category) All Categories
+            each cat in categories
+              option(value=cat.id selected=category==cat.id)= cat.name
+        .col-md-2
+          select.form-select(name="status")
+            option(value="" selected=!status) All Status
+            option(value="in_stock" selected=status==='in_stock') In Stock
+            option(value="issued" selected=status==='issued') Issued
+            option(value="under_repair" selected=status==='under_repair') Under Repair
+            option(value="scrapped" selected=status==='scrapped') Scrapped
+        .col-md-2
+          select.form-select(name="branch")
+            option(value="" selected=!branch) All Branches
+            each b in branches
+              option(value=b.id selected=branch==b.id)= b.name
+        .col-md-2
+          .d-flex.gap-1
+            button.btn.btn-primary(type="submit")
+              i.fas.fa-search
+            a.btn.btn-outline-secondary(href="/assets") Clear
+
+  .card.border-0.shadow-sm
+    .card-body
+      .table-responsive
+        table#assetTable.table.table-hover.table-striped
+          thead.table-dark
+            tr
+              th Asset UID
+              th Category
+              th Make / Model
+              th Serial No.
+              th Branch
+              th Status
+              th Assigned To
+              th Value
+              th Actions
+          tbody
+            if assets.length === 0
+              tr
+                td.text-center.text-muted(colspan="9") No assets found.
+            each asset in assets
+              tr
+                td: a(href=`/assets/${asset.id}`)
+                  code= asset.asset_uid
+                td= asset.category ? asset.category.name : '—'
+                td= `${asset.make} ${asset.model}`
+                td: small.text-muted= asset.serial_number
+                td= asset.branch ? asset.branch.name : '—'
+                td
+                  - const statusMap = { in_stock: 'bg-success', issued: 'bg-warning text-dark', under_repair: 'bg-info text-dark', scrapped: 'bg-danger' }
+                  span.badge(class=statusMap[asset.status] || 'bg-secondary')= asset.status.replace('_',' ').toUpperCase()
+                td
+                  if asset.assignee
+                    a(href=`/employees/${asset.assignee.id}`)= `${asset.assignee.first_name} ${asset.assignee.last_name}`
+                  else
+                    span.text-muted —
+                td= asset.purchase_value ? `₹${parseFloat(asset.purchase_value).toLocaleString('en-IN')}` : '—'
+                td
+                  a.btn.btn-sm.btn-outline-primary.me-1(href=`/assets/${asset.id}`)
+                    i.fas.fa-eye
+                  if asset.status !== 'scrapped'
+                    a.btn.btn-sm.btn-outline-secondary(href=`/assets/${asset.id}/edit`)
+                      i.fas.fa-edit
+
+block scripts
+  script.
+    $(document).ready(function() {
+      $('#assetTable').DataTable({ pageLength: 25, searching: false, order: [[0, 'asc']] });
+    });

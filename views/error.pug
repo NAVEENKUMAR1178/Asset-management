@@ -1,0 +1,9 @@
+extends layout
+
+block content
+  .text-center.py-5
+    .display-1.text-muted
+      i.fas.fa-exclamation-triangle.text-danger
+    h2 Something went wrong
+    p.text-muted= error
+    a.btn.btn-primary(href="/") Go to Dashboard

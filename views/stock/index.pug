@@ -1,0 +1,60 @@
+extends ../layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-4
+    h2.mb-0
+      i.fas.fa-warehouse.me-2.text-primary
+      | Stock View
+    .badge.bg-primary.fs-6
+      | #{grandCount} Assets &nbsp;|&nbsp; Total: ₹#{grandTotal.toLocaleString('en-IN')}
+
+  if grandCount === 0
+    .alert.alert-info
+      i.fas.fa-info-circle.me-2
+      | No assets currently in stock. All assets are issued or scrapped.
+  else
+    each assets, branchName in branchMap
+      .card.border-0.shadow-sm.mb-4
+        .card-header.bg-primary.text-white.d-flex.justify-content-between
+          span
+            i.fas.fa-building.me-2
+            = branchName
+          span #{assets.count} assets
+        .card-body.p-0
+          .table-responsive
+            table.table.table-hover.table-striped.mb-0
+              thead.table-light
+                tr
+                  th Asset UID
+                  th Category
+                  th Make / Model
+                  th Serial Number
+                  th Purchase Date
+                  th Value
+                  th Action
+              tbody
+                each asset in assets.assets
+                  tr
+                    td: a(href=`/assets/${asset.id}`)
+                      code= asset.asset_uid
+                    td= asset.category ? asset.category.name : '—'
+                    td= `${asset.make} ${asset.model}`
+                    td: small.text-muted= asset.serial_number
+                    td= asset.purchase_date ? moment(asset.purchase_date).format('DD MMM YYYY') : '—'
+                    td= asset.purchase_value ? `₹${parseFloat(asset.purchase_value).toLocaleString('en-IN')}` : '—'
+                    td
+                      a.btn.btn-sm.btn-success(href="/transactions/issue")
+                        i.fas.fa-share.me-1
+                        | Issue
+              tfoot.table-secondary.fw-bold
+                tr
+                  td(colspan="5") Branch Total — #{assets.count} Assets
+                  td= `₹${assets.total.toLocaleString('en-IN')}`
+                  td
+
+    .card.border-0.shadow-sm.bg-light
+      .card-body.d-flex.justify-content-between.fw-bold.fs-5
+        span
+          i.fas.fa-sigma.me-2
+          | Grand Total
+        span ₹#{grandTotal.toLocaleString('en-IN')} &nbsp;(#{grandCount} assets)

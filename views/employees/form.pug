@@ -1,0 +1,55 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-8
+      .card.border-0.shadow-sm
+        .card-header.bg-primary.text-white
+          h5.mb-0
+            i.fas.fa-user.me-2
+            = title
+        .card-body
+          form(method="POST" action=action)
+            input(type="hidden" name="_method" value=method === 'POST' ? '' : 'PUT')
+            .row.g-3
+              .col-md-4
+                label.form-label.fw-semibold Employee Code *
+                input.form-control(type="text" name="employee_code" value=employee.employee_code required placeholder="e.g. EMP001")
+              .col-md-4
+                label.form-label.fw-semibold First Name *
+                input.form-control(type="text" name="first_name" value=employee.first_name required)
+              .col-md-4
+                label.form-label.fw-semibold Last Name *
+                input.form-control(type="text" name="last_name" value=employee.last_name required)
+              .col-md-6
+                label.form-label.fw-semibold Email
+                input.form-control(type="email" name="email" value=employee.email)
+              .col-md-6
+                label.form-label.fw-semibold Phone
+                input.form-control(type="text" name="phone" value=employee.phone)
+              .col-md-6
+                label.form-label.fw-semibold Department
+                input.form-control(type="text" name="department" value=employee.department)
+              .col-md-6
+                label.form-label.fw-semibold Designation
+                input.form-control(type="text" name="designation" value=employee.designation)
+              .col-md-6
+                label.form-label.fw-semibold Branch
+                select.form-select(name="branch_id")
+                  option(value="") -- Select Branch --
+                  each b in branches
+                    option(value=b.id selected=employee.branch_id == b.id)= b.name
+              .col-md-6
+                label.form-label.fw-semibold Date of Joining
+                input.form-control(type="date" name="date_of_joining" value=employee.date_of_joining)
+              .col-md-6
+                label.form-label.fw-semibold Status
+                select.form-select(name="is_active")
+                  option(value="true" selected=employee.is_active !== false) Active
+                  option(value="false" selected=employee.is_active === false) Inactive
+            hr
+            .d-flex.gap-2
+              button.btn.btn-primary(type="submit")
+                i.fas.fa-save.me-1
+                | Save Employee
+              a.btn.btn-outline-secondary(href="/employees") Cancel
